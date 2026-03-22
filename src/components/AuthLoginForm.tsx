@@ -1,7 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LockKeyhole, Mail } from "lucide-react";
-import { api } from "@/lib/api";
 import { setAuthSession } from "@/lib/auth";
 import type { UserRole } from "@/types/auth";
 
@@ -24,13 +23,16 @@ export default function AuthLoginForm({ title, role }: AuthLoginFormProps) {
     setLoading(true);
 
     try {
-      const response = await api.login(email, password);
-      if (response.user.role !== role) {
-        setError(`This is a ${role} login. Please use valid ${role} credentials.`);
-        return;
-      }
+      // Bypass backend
+      const dummyToken = "dummy-token-12345";
+      const dummyUser = {
+        id: role === "admin" ? "admin-id" : "user-id",
+        name: role === "admin" ? "Admin User" : "Test User",
+        email: email || (role === "admin" ? "admin@123" : "user@123"),
+        role: role
+      };
 
-      setAuthSession(response.token, response.user);
+      setAuthSession(dummyToken, dummyUser);
 
       const state = location.state as { from?: string } | null;
       if (role === "admin") {
